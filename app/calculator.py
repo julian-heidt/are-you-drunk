@@ -5,15 +5,17 @@ TARGET_BAC = 0.1
 ALCOHOL_GRAMS_PER_DRINK = 14.0
 METABOLISM_RATE = 0.015  # % per hour
 
+
 def get_widmark_factor(gender):
     """Gets the Widmark factor based on gender."""
     gender_lower = gender.lower()
-    if gender_lower == 'male':
+    if gender_lower == "male":
         return WIDMARK_FACTOR_MALE
-    elif gender_lower == 'female':
+    elif gender_lower == "female":
         return WIDMARK_FACTOR_FEMALE
     else:
         return WIDMARK_FACTOR_OTHER
+
 
 def calculate_drinks_to_target_bac(weight, gender, current_drinks):
     """
@@ -21,7 +23,7 @@ def calculate_drinks_to_target_bac(weight, gender, current_drinks):
     Assumes weight is in kilograms.
     """
     r = get_widmark_factor(gender)
-    
+
     # Weight in grams
     weight_grams = weight * 1000
 
@@ -30,15 +32,16 @@ def calculate_drinks_to_target_bac(weight, gender, current_drinks):
 
     # Total number of drinks to reach target
     total_drinks = total_alcohol_grams / ALCOHOL_GRAMS_PER_DRINK
-    
+
     # Additional drinks needed
     additional_drinks = total_drinks - current_drinks
-    
+
     # If the user is already at or above the target, they need 0 more drinks.
     if additional_drinks < 0:
         return 0
-        
+
     return round(additional_drinks, 1)
+
 
 def calculate_time_to_sober(current_drinks, weight, gender):
     """
@@ -49,7 +52,7 @@ def calculate_time_to_sober(current_drinks, weight, gender):
         return 0
 
     r = get_widmark_factor(gender)
-    
+
     # Weight in grams
     weight_grams = weight * 1000
 

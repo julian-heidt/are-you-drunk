@@ -392,4 +392,4 @@ For issues and questions:
 
 ---
 
-**Remember**: This tool is for entertainment only. Always drink responsibly! 🍻 
+**Remember**: This tool is for entertainment only. Always drink responsibly! 🍻
