@@ -10,9 +10,6 @@ on:
   pull_request:
     branches:
       - master
-    paths:
-      - app/**
-      - .github/workflows/build.yml
 
 permissions:
   contents: read
@@ -28,12 +25,29 @@ jobs:
     steps:
       - name: Check out
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect relevant changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E '^(app/|\.github/workflows/build\.yml$)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No changes under app/ or build.yml; skipping build steps."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Docker Buildx
+        if: steps.changes.outputs.build == 'true'
         uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
-        if: github.event_name != 'pull_request'
+        if: steps.changes.outputs.build == 'true' && github.event_name != 'pull_request'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -42,6 +56,7 @@ jobs:
 
       - name: Image metadata
         id: meta
+        if: steps.changes.outputs.build == 'true'
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/julian-heidt/are-you-drunk
@@ -50,6 +65,7 @@ jobs:
             type=sha
 
       - name: Build and push
+        if: steps.changes.outputs.build == 'true'
         uses: docker/build-push-action@v7
         with:
           context: app
