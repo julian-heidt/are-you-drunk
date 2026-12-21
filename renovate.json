@@ -3,5 +3,12 @@
   "extends": ["config:recommended", "schedule:weekly", "group:allNonMajor"],
   "automerge": true,
   "platformAutomerge": true,
-  "assignees": ["julian-heidt"]
+  "assignees": ["julian-heidt"],
+  "packageRules": [
+    {
+      "description": "Major updates are never automerged; they stay open for manual review",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    }
+  ]
 }
