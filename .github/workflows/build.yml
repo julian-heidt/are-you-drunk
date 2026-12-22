@@ -10,6 +10,8 @@ on:
   pull_request:
     branches:
       - master
+  # Dispatched by post-merge-dispatch after an approved PR is auto-merged.
+  workflow_dispatch:
 
 permissions:
   contents: read
