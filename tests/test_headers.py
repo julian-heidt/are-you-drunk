@@ -31,13 +31,20 @@ def test_static_security_headers_set(client, name, expected):
     assert response.headers[name] == expected
 
 
-def test_csp_allows_only_known_sources(client):
-    """The policy names the self, Google Fonts and nonce sources only."""
+def test_csp_names_expected_sources(client):
+    """The policy lists the self, Google Fonts and nonce sources it needs."""
     policy = client.get("/").headers["Content-Security-Policy"]
     assert "default-src 'self'" in policy
     assert "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com" in policy
     assert "font-src https://fonts.gstatic.com" in policy
     assert "'unsafe-inline'" not in policy.split("style-src")[0]
+
+
+def test_script_src_is_self_plus_nonce(client):
+    """script-src is exactly 'self' and one nonce, with nothing else added."""
+    policy = client.get("/").headers["Content-Security-Policy"]
+    directive = re.search(r"script-src ([^;]*)", policy).group(1)
+    assert re.fullmatch(r"'self' 'nonce-[A-Za-z0-9_-]+'", directive)
 
 
 def test_script_nonce_changes_per_request(client):
