@@ -1,6 +1,7 @@
 import logging
 import math
 import os
+import secrets
 import time
 
 import calculator
@@ -72,6 +73,29 @@ span_duration_metric = meter.create_histogram(
 )
 
 logger.info("Application initialized with observability")
+
+
+# --- Security Headers ---
+# Cloudflare reads the nonce from this header and adds it to the script it
+# injects, so the nonce must be fresh per response.
+@app.after_request
+def set_security_headers(response):
+    nonce = secrets.token_urlsafe(16)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        f"script-src 'self' 'nonce-{nonce}'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src https://fonts.gstatic.com; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'none'"
+    )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
 
 
 # --- Frontend Routes ---
