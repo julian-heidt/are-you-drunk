@@ -12,11 +12,7 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 
 # Install Python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
-
-# The base image's pip ships a CycloneDX SBOM that lists setuptools 70.3.0.
-# pip does not vendor setuptools, and trivy reads this file as an installed package.
-RUN find /usr/local/lib -path '*/pip/_vendor/bom.cdx.json' -delete
+RUN pip install --no-cache-dir -r requirements.txt && pip uninstall -y pip
 
 # Copy application code
 COPY . .
