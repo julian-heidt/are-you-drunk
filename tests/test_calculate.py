@@ -43,3 +43,30 @@ def test_finite_input_still_calculates(client):
     assert response.status_code == 200
     data = response.get_json()
     assert data["drinks_to_reach_target"] == 3.4
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("weight", None),
+        ("weight", [1]),
+        ("current_drinks", None),
+        ("current_drinks", {"a": 1}),
+    ],
+)
+def test_wrong_type_numbers_return_400(client, field, value):
+    """null, lists and objects in weight or current_drinks return 400."""
+    body = {"weight": 70, "gender": "male", "current_drinks": 0}
+    body[field] = value
+    response = client.post("/api/calculate", json=body)
+    assert response.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["[1]", '"text"', "{bad json", "null"],
+)
+def test_malformed_body_returns_400(client, raw):
+    """A body that is not a JSON object returns 400, not 500."""
+    response = client.post("/api/calculate", data=raw, content_type="application/json")
+    assert response.status_code == 400
