@@ -22,10 +22,12 @@ def client():
         pytest.param("current_drinks", 10**400, id="drinks-int-too-big-for-float"),
         pytest.param("weight", 10**400, id="weight-int-too-big-for-float"),
         pytest.param("current_drinks", 10**309, id="drinks-int-past-float-max"),
+        pytest.param("weight", 1e306, id="weight-overflows-in-math"),
+        pytest.param("current_drinks", 10**308, id="drinks-overflows-in-math"),
     ],
 )
 def test_nonfinite_numbers_rejected(client, field, value):
-    """NaN and infinity on weight or current_drinks return 400, not NaN JSON."""
+    """NaN, infinity and values that overflow to infinity return 400."""
     body = {"weight": 70, "gender": "male", "current_drinks": 0}
     body[field] = value
     response = client.post("/api/calculate", json=body)

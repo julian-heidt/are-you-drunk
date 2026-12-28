@@ -117,8 +117,8 @@ def calculate_api():
                 weight = float(data.get("weight", 0))
                 gender = data.get("gender", "")
                 current_drinks = int(data.get("current_drinks", 0))
-                # Ints past the float range raise OverflowError here, so the
-                # calculator's float arithmetic cannot fail later.
+                # Ints past the float range raise OverflowError here. Results
+                # are checked for finiteness below.
                 float(current_drinks)
             except OverflowError:
                 return jsonify(
@@ -182,6 +182,11 @@ def calculate_api():
                     {"span_name": "calculate_time_to_sober", "status": "success"},
                 )
                 sober_span.set_attribute("result.time_to_sober", time_to_sober)
+
+            # Finite inputs can still overflow during the arithmetic (e.g. a
+            # weight near 1e306), and the response must not carry Infinity.
+            if not math.isfinite(drinks_to_target) or not math.isfinite(time_to_sober):
+                return jsonify({"error": "Input is out of range"}), 400
 
             # Record business metrics
             calculation_counter.add(1, {"gender": gender, "result_type": "success"})
