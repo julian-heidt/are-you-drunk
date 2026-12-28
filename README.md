@@ -287,10 +287,10 @@ python main.py
 from prometheus_client import Counter, Histogram
 
 # Define custom metric
-my_metric = Counter('my_metric_total', 'Description', ['label1', 'label2'])
+my_metric = Counter("my_metric_total", "Description", ["label1", "label2"])
 
 # Record metric
-my_metric.labels(label1='value1', label2='value2').inc()
+my_metric.labels(label1="value1", label2="value2").inc()
 ```
 
 ### Viewing Metrics
