@@ -109,7 +109,9 @@ def calculate_api():
     with tracer.start_as_current_span("calculate_request") as span:
         try:
             # Parse request data
-            data = request.get_json()
+            data = request.get_json(silent=True)
+            if not isinstance(data, dict):
+                return jsonify({"error": "Request body must be a JSON object"}), 400
             if not data:
                 return jsonify({"error": "No data provided"}), 400
 
@@ -120,7 +122,7 @@ def calculate_api():
                 # Ints past the float range raise OverflowError here. Results
                 # are checked for finiteness below.
                 float(current_drinks)
-            except OverflowError:
+            except (OverflowError, TypeError):
                 return jsonify(
                     {"error": "Weight and current drinks must be finite numbers"}
                 ), 400
