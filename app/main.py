@@ -1,4 +1,5 @@
 import logging
+import math
 import os
 import time
 
@@ -114,11 +115,17 @@ def calculate_api():
 
             weight = float(data.get("weight", 0))
             gender = data.get("gender", "")
-            current_drinks = int(data.get("current_drinks", 0))
+            try:
+                current_drinks = int(data.get("current_drinks", 0))
+            except OverflowError:
+                return jsonify({"error": "Current drinks must be a finite number"}), 400
 
-            # Validate input
-            if weight <= 0:
-                return jsonify({"error": "Weight must be greater than 0"}), 400
+            # Validate input. NaN and infinity pass a plain <= 0 check and would
+            # produce NaN in the response, which is not valid JSON.
+            if not math.isfinite(weight) or weight <= 0:
+                return jsonify(
+                    {"error": "Weight must be a finite number greater than 0"}
+                ), 400
             if gender not in ALLOWED_GENDERS:
                 return jsonify({"error": "Invalid gender"}), 400
             if current_drinks < 0:
