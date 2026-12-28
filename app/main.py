@@ -113,12 +113,17 @@ def calculate_api():
             if not data:
                 return jsonify({"error": "No data provided"}), 400
 
-            weight = float(data.get("weight", 0))
-            gender = data.get("gender", "")
             try:
+                weight = float(data.get("weight", 0))
+                gender = data.get("gender", "")
                 current_drinks = int(data.get("current_drinks", 0))
+                # Ints past the float range raise OverflowError here, so the
+                # calculator's float arithmetic cannot fail later.
+                float(current_drinks)
             except OverflowError:
-                return jsonify({"error": "Current drinks must be a finite number"}), 400
+                return jsonify(
+                    {"error": "Weight and current drinks must be finite numbers"}
+                ), 400
 
             # Validate input. NaN and infinity pass a plain <= 0 check and would
             # produce NaN in the response, which is not valid JSON.

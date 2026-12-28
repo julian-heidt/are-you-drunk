@@ -19,6 +19,9 @@ def client():
         ("current_drinks", "nan"),
         ("current_drinks", "inf"),
         ("current_drinks", float("inf")),
+        pytest.param("current_drinks", 10**400, id="drinks-int-too-big-for-float"),
+        pytest.param("weight", 10**400, id="weight-int-too-big-for-float"),
+        pytest.param("current_drinks", 10**309, id="drinks-int-past-float-max"),
     ],
 )
 def test_nonfinite_numbers_rejected(client, field, value):
