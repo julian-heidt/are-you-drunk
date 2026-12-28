@@ -70,3 +70,13 @@ def test_malformed_body_returns_400(client, raw):
     """A body that is not a JSON object returns 400, not 500."""
     response = client.post("/api/calculate", data=raw, content_type="application/json")
     assert response.status_code == 400
+
+
+def test_deeply_nested_body_returns_400(client):
+    """Nesting past the parser's recursion limit returns 400, not 500."""
+    response = client.post(
+        "/api/calculate",
+        data="[" * 100000,
+        content_type="application/json",
+    )
+    assert response.status_code == 400
