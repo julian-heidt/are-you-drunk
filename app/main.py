@@ -109,7 +109,10 @@ def calculate_api():
     with tracer.start_as_current_span("calculate_request") as span:
         try:
             # Parse request data
-            data = request.get_json(silent=True)
+            try:
+                data = request.get_json(silent=True)
+            except RecursionError:
+                return jsonify({"error": "Request body is nested too deeply"}), 400
             if not isinstance(data, dict):
                 return jsonify({"error": "Request body must be a JSON object"}), 400
             if not data:
