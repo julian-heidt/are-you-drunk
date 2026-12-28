@@ -1,4 +1,5 @@
 import logging
+import math
 import os
 import time
 
@@ -112,13 +113,24 @@ def calculate_api():
             if not data:
                 return jsonify({"error": "No data provided"}), 400
 
-            weight = float(data.get("weight", 0))
-            gender = data.get("gender", "")
-            current_drinks = int(data.get("current_drinks", 0))
+            try:
+                weight = float(data.get("weight", 0))
+                gender = data.get("gender", "")
+                current_drinks = int(data.get("current_drinks", 0))
+                # Ints past the float range raise OverflowError here. Results
+                # are checked for finiteness below.
+                float(current_drinks)
+            except OverflowError:
+                return jsonify(
+                    {"error": "Weight and current drinks must be finite numbers"}
+                ), 400
 
-            # Validate input
-            if weight <= 0:
-                return jsonify({"error": "Weight must be greater than 0"}), 400
+            # Validate input. NaN and infinity pass a plain <= 0 check and would
+            # produce NaN in the response, which is not valid JSON.
+            if not math.isfinite(weight) or weight <= 0:
+                return jsonify(
+                    {"error": "Weight must be a finite number greater than 0"}
+                ), 400
             if gender not in ALLOWED_GENDERS:
                 return jsonify({"error": "Invalid gender"}), 400
             if current_drinks < 0:
@@ -170,6 +182,11 @@ def calculate_api():
                     {"span_name": "calculate_time_to_sober", "status": "success"},
                 )
                 sober_span.set_attribute("result.time_to_sober", time_to_sober)
+
+            # Finite inputs can still overflow during the arithmetic (e.g. a
+            # weight near 1e306), and the response must not carry Infinity.
+            if not math.isfinite(drinks_to_target) or not math.isfinite(time_to_sober):
+                return jsonify({"error": "Input is out of range"}), 400
 
             # Record business metrics
             calculation_counter.add(1, {"gender": gender, "result_type": "success"})

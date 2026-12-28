@@ -9,7 +9,7 @@ on:
     # ready_for_review lets the automerge job act when a draft is marked ready.
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [main]
+    branches: [master]
   # Starts post-merge-dispatch when Julian approves. The other jobs skip it.
   pull_request_review:
     types: [submitted]
@@ -28,14 +28,19 @@ jobs:
     if: ${{ github.event_name != 'pull_request_review' }}
     uses: julian-heidt/ci-standards/.github/workflows/baseline.yml@main
 
-  # tests:
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v7
-  #     - run: ./run-tests.sh
+  tests:
+    if: ${{ github.event_name != 'pull_request_review' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+      - run: pip install -r app/requirements.txt -r requirements-dev.txt
+      - run: python -m pytest
 
   ai-review:
-    needs: [baseline]
+    needs: [baseline, tests]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     uses: julian-heidt/ci-standards/.github/workflows/ai-review.yml@main
     secrets: inherit
