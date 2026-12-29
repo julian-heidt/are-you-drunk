@@ -34,6 +34,13 @@ def test_home_links_to_privacy_page(client):
     assert b'href="/privacy"' in client.get("/").data
 
 
+def test_privacy_lists_contact_mailto(client):
+    """The privacy page gives the contact address as a mailto link."""
+    body = client.get("/privacy").get_data(as_text=True)
+    assert 'href="mailto:drunkapp.privacy@protonmail.com"' in body
+    assert ">drunkapp.privacy@protonmail.com<" in body
+
+
 def test_privacy_names_cloudflare_cookies(client):
     """The cookie text links Cloudflare's cookie list, not a 'no cookies' claim."""
     body = client.get("/privacy").get_data(as_text=True)
