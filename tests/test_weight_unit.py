@@ -14,18 +14,25 @@ DEFAULT_LBS = 185
 DEFAULT_KG = 84  # round(185 / 2.20462)
 
 
-def run_page(storage, clicks=()):
-    """Load script.js with saved storage, click unit buttons, return the field."""
+def run_page(storage, clicks=(), restored=None):
+    """Load script.js with saved storage, click unit buttons, return the field.
+
+    restored is the value the browser puts back into #weight on reload. It
+    differs from the template default (185) after a reload with a typed value.
+    """
     if shutil.which("node") is None:
         pytest.fail("node is required to run the weight unit JS test")
+    args = [
+        "node",
+        str(HARNESS),
+        str(SCRIPT),
+        json.dumps(storage),
+        json.dumps(list(clicks)),
+    ]
+    if restored is not None:
+        args.append(str(restored))
     result = subprocess.run(
-        [
-            "node",
-            str(HARNESS),
-            str(SCRIPT),
-            json.dumps(storage),
-            json.dumps(list(clicks)),
-        ],
+        args,
         capture_output=True,
         text=True,
         check=True,
@@ -57,3 +64,17 @@ def test_kg_click_while_kg_keeps_value():
     """Clicking the already active kg button leaves the kg value alone."""
     state = run_page({"unit": "kg"}, clicks=["kg"])
     assert state["value"] == str(DEFAULT_KG)
+
+
+def test_restored_kg_value_is_not_converted_again():
+    """A kg value restored by Firefox on reload is kept, not divided again."""
+    state = run_page({"unit": "kg"}, restored=DEFAULT_KG)
+    assert state["value"] == str(DEFAULT_KG)
+    assert state["display"] == "kg"
+
+
+def test_typed_kg_value_survives_reload():
+    """A typed kg value restored on reload stays as typed."""
+    state = run_page({"unit": "kg"}, restored=90)
+    assert state["value"] == "90"
+    assert state["display"] == "kg"

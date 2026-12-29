@@ -1,10 +1,12 @@
 // Runs app/static/js/script.js against a tiny DOM stub and prints the weight
 // field state as JSON. Used by tests/test_weight_unit.py.
-// argv: script path, localStorage JSON, JSON list of unit buttons to click.
+// argv: script path, localStorage JSON, JSON list of unit buttons to click,
+// and an optional restored weight value (what the browser puts back on reload).
 const fs = require("fs");
 const vm = require("vm");
 
-const [scriptPath, storageJson, clicksJson] = process.argv.slice(2);
+const [scriptPath, storageJson, clicksJson, restoredWeight] =
+  process.argv.slice(2);
 const store = JSON.parse(storageJson);
 
 function makeElement(id) {
@@ -51,7 +53,8 @@ function withDataset(key, values) {
 const themeButtons = withDataset("theme", ["blueprint", "high-contrast"]);
 const unitButtons = withDataset("unit", ["lbs", "kg"]);
 
-byId("weight").value = "185";
+byId("weight").defaultValue = "185";
+byId("weight").value = restoredWeight === undefined ? "185" : restoredWeight;
 byId("age").value = "30";
 byId("current-drinks").value = "0";
 
@@ -88,5 +91,5 @@ process.stdout.write(
     value: String(byId("weight").value),
     display: byId("weight-unit-display").textContent,
     unit: store.unit || null,
-  })
+  }),
 );
