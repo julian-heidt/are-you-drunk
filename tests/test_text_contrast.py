@@ -163,3 +163,14 @@ def test_high_contrast_selected_controls_underlined():
     )
     assert block and "text-decoration: underline" in block.group(1)
     assert '[data-theme="contrast"] .sex-pill input:checked + span' in css
+
+
+def test_high_contrast_number_input_has_focus_ring():
+    """Number inputs get a visible accent outline on focus in high contrast."""
+    css = CSS.read_text()
+    block = re.search(
+        r"\[data-theme=\"contrast\"\] \.gauge-number-input:focus-visible\s*\{([^}]*)\}",
+        css,
+    )
+    assert block, "no high contrast focus rule for number inputs"
+    assert "outline: 3px solid var(--accent)" in block.group(1)

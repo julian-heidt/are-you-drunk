@@ -142,6 +142,11 @@
   text-decoration: underline; text-underline-offset: 3px;
 }
 
+/* Number inputs keep a visible focus ring in high contrast (the base rule removes it) */
+[data-theme="contrast"] .gauge-number-input:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
+}
+
 /* ── Reset ─────────────────────────────────── */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
