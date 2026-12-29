@@ -7,7 +7,7 @@ name: ci
 on:
   pull_request:
     # ready_for_review lets the automerge job act when a draft is marked ready.
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
     branches: [master]
   # Starts post-merge-dispatch when Julian approves. The other jobs skip it.
@@ -38,6 +38,17 @@ jobs:
           python-version: "3.15"
       - run: pip install -r app/requirements.txt -r requirements-dev.txt
       - run: python -m pytest
+
+  # On a fix or feat pull request, a changed test must fail without the change.
+  prove:
+    if: ${{ github.event_name != 'pull_request_review' }}
+    permissions:
+      contents: read
+    uses: julian-heidt/ci-standards/.github/workflows/prove-tests.yml@main
+    with:
+      test-command: python -m pytest
+      install-command: pip install -r app/requirements.txt -r requirements-dev.txt
+      python-version: "3.15"
 
   # Starts the image from docker-compose.yml. It runs on every pull request,
   # because a change to that file alone can break the service.
