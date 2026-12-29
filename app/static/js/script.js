@@ -11,17 +11,15 @@
   document.querySelectorAll(".theme-btn").forEach((btn) => {
     const isActive = btn.dataset.theme === savedTheme;
     btn.classList.toggle("active", isActive);
-    btn.setAttribute("aria-checked", String(isActive));
+    btn.setAttribute("aria-pressed", String(isActive));
   });
 
   // Mode toggle button label
   const modeBtn = document.getElementById("mode-toggle");
   const updateModeBtnLabel = (mode) => {
     modeBtn.textContent = mode === "dark" ? "☀️" : "🌙";
-    modeBtn.setAttribute(
-      "aria-label",
-      mode === "dark" ? "Switch to light mode" : "Switch to dark mode",
-    );
+    modeBtn.setAttribute("aria-label", "Dark mode");
+    modeBtn.setAttribute("aria-pressed", String(mode === "dark"));
   };
   updateModeBtnLabel(savedMode);
 
@@ -33,7 +31,7 @@
       document.querySelectorAll(".theme-btn").forEach((b) => {
         const active = b.dataset.theme === theme;
         b.classList.toggle("active", active);
-        b.setAttribute("aria-checked", String(active));
+        b.setAttribute("aria-pressed", String(active));
       });
     });
   });
@@ -56,7 +54,7 @@
   document.querySelectorAll(".unit-btn").forEach((b) => {
     const active = b.dataset.unit === currentUnit;
     b.classList.toggle("active", active);
-    b.setAttribute("aria-checked", String(active));
+    b.setAttribute("aria-pressed", String(active));
   });
 
   document.querySelectorAll(".unit-btn").forEach((btn) => {
@@ -76,7 +74,7 @@
       document.querySelectorAll(".unit-btn").forEach((b) => {
         const active = b.dataset.unit === newUnit;
         b.classList.toggle("active", active);
-        b.setAttribute("aria-checked", String(active));
+        b.setAttribute("aria-pressed", String(active));
       });
       updateWeightTrack();
     });
