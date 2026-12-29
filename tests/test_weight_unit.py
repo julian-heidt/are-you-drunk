@@ -12,6 +12,9 @@ HARNESS = TESTS / "weight_unit_dom.js"
 # The template ships value="185" for #weight, read as lbs.
 DEFAULT_LBS = 185
 DEFAULT_KG = 84  # round(185 / 2.20462)
+# The lbs limits 50 and 500 as kg, rounded like the value conversion.
+MIN_KG = 23  # round(50 / 2.20462)
+MAX_KG = 227  # round(500 / 2.20462)
 
 
 def run_page(storage, clicks=(), restored=None):
@@ -43,7 +46,33 @@ def run_page(storage, clicks=(), restored=None):
 def test_fresh_load_shows_default_lbs():
     """With nothing saved the field holds the default in lbs."""
     state = run_page({})
-    assert state == {"value": str(DEFAULT_LBS), "display": "lbs", "unit": None}
+    assert state["value"] == str(DEFAULT_LBS)
+    assert state["display"] == "lbs"
+    assert state["unit"] is None
+
+
+def test_fresh_load_uses_lbs_limits():
+    """With nothing saved the field limits are 50 and 500 lbs."""
+    state = run_page({})
+    assert (state["min"], state["max"]) == ("50", "500")
+
+
+def test_reload_in_kg_uses_kg_limits():
+    """A reload with kg saved sets the limits to 23 and 227 kg."""
+    state = run_page({"unit": "kg"})
+    assert (state["min"], state["max"]) == (str(MIN_KG), str(MAX_KG))
+
+
+def test_toggle_to_kg_uses_kg_limits():
+    """Switching from lbs to kg moves the limits to 23 and 227 kg."""
+    state = run_page({}, clicks=["kg"])
+    assert (state["min"], state["max"]) == (str(MIN_KG), str(MAX_KG))
+
+
+def test_toggle_back_to_lbs_restores_limits():
+    """Switching from kg back to lbs restores the 50 and 500 lbs limits."""
+    state = run_page({"unit": "kg"}, clicks=["lbs"])
+    assert (state["min"], state["max"]) == ("50", "500")
 
 
 def test_reload_in_kg_shows_kg_value():
