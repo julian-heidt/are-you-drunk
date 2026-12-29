@@ -16,6 +16,8 @@ MODES = [
     ("blueprint", "light"),
     ("forest", "dark"),
     ("forest", "light"),
+    ("contrast", "dark"),
+    ("contrast", "light"),
 ]
 TEXT_TOKENS = ["--text", "--text-dim", "--text-muted", "--accent-text"]
 NEED = 4.5
@@ -40,7 +42,10 @@ def resolve(name, decls):
 def rgba(value):
     """Parse a #rrggbb or rgb()/rgba() value into (r, g, b, alpha)."""
     if value.startswith("#"):
-        return tuple(int(value[i : i + 2], 16) for i in (1, 3, 5)) + (1.0,)
+        digits = value[1:]
+        if len(digits) == 3:
+            digits = "".join(d * 2 for d in digits)
+        return tuple(int(digits[i : i + 2], 16) for i in (0, 2, 4)) + (1.0,)
     parts = [
         float(part)
         for part in re.fullmatch(r"rgba?\((.*)\)", value).group(1).split(",")
@@ -166,3 +171,59 @@ def test_focused_number_reaches_4_5(theme, mode):
     assert not failures, (
         f"{theme} {mode}: " + "; ".join(failures) + ". Set it to var(--accent-text)."
     )
+
+
+@pytest.mark.parametrize("theme,mode", MODES, ids=[f"{t}-{m}" for t, m in MODES])
+def test_border_and_focus_reach_3_to_1(theme, mode):
+    """Selector border (--text) and focus ring (--accent) reach 3:1 on the page.
+
+    When this fails, make the token stronger in style.css for this theme and mode.
+    """
+    decls = declarations(theme, mode)
+    background = surfaces(decls)["--bg"]
+    failures = []
+    for token in ["--text", "--accent"]:
+        ratio = contrast(
+            over(rgba(resolve(token, decls)), background + (1.0,)), background
+        )
+        if ratio < 3:
+            failures.append(f"{token} is {ratio:.2f}:1")
+    assert not failures, f"{theme} {mode}: " + "; ".join(failures) + "."
+
+
+@pytest.mark.parametrize("theme,mode", MODES, ids=[f"{t}-{m}" for t, m in MODES])
+def test_selected_button_text_4_5(theme, mode):
+    """Text on the selected theme button (--on-accent on --accent) reaches 4.5:1."""
+    decls = declarations(theme, mode)
+    fill = rgba(resolve("--accent", decls))[:3]
+    ratio = contrast(rgba(resolve("--on-accent", decls))[:3], fill)
+    assert ratio >= NEED, f"{theme} {mode}: selected button is {ratio:.2f}:1."
+
+
+@pytest.mark.parametrize("theme,mode", MODES, ids=[f"{t}-{m}" for t, m in MODES])
+def test_text_selection_uses_on_accent(theme, mode):
+    """::selection takes --on-accent text, so selected text keeps 4.5:1."""
+    css = CSS.read_text()
+    rule = re.search(r"::selection\s*\{([^}]*)\}", css).group(1)
+    assert "color: var(--on-accent)" in rule, f"{theme} {mode}: {rule.strip()}"
+
+
+def test_high_contrast_selected_controls_underlined():
+    """Selected unit and sex buttons get an underline in high contrast only."""
+    css = CSS.read_text()
+    block = re.search(
+        r"\[data-theme=\"contrast\"\] \.unit-btn\.active,[^{]*\{([^}]*)\}", css
+    )
+    assert block and "text-decoration: underline" in block.group(1)
+    assert '[data-theme="contrast"] .sex-pill input:checked + span' in css
+
+
+def test_high_contrast_number_input_has_focus_ring():
+    """Number inputs get a visible accent outline on focus in high contrast."""
+    css = CSS.read_text()
+    block = re.search(
+        r"\[data-theme=\"contrast\"\] \.gauge-number-input:focus-visible\s*\{([^}]*)\}",
+        css,
+    )
+    assert block, "no high contrast focus rule for number inputs"
+    assert "outline: 3px solid var(--accent)" in block.group(1)

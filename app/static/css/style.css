@@ -23,6 +23,7 @@
   --body-bg: radial-gradient(circle at top, #0d1b2a 0%, #120c06 60%, #0a0f18 100%);
   --track-fill: #f0821a;
   --accent-text: #ff9a4a;
+  --on-accent: #000;
 }
 
 [data-theme="blueprint"][data-mode="light"] {
@@ -42,6 +43,7 @@
   --body-bg: radial-gradient(circle at top, #eef2f7 0%, #f5efe6 50%, #e8e4dc 100%);
   --track-fill: #c55a08;
   --accent-text: #8f3f06;
+  --on-accent: #000;
 }
 
 [data-theme="forest"][data-mode="dark"] {
@@ -61,6 +63,7 @@
   --body-bg: radial-gradient(circle at top, #081410 0%, #0a1a14 60%, #060e0c 100%);
   --track-fill: #f0821a;
   --accent-text: var(--accent);
+  --on-accent: #000;
 }
 
 [data-theme="forest"][data-mode="light"] {
@@ -80,6 +83,68 @@
   --body-bg: radial-gradient(circle at top, #f0f5f2 0%, #e8f0ec 50%, #dce8e2 100%);
   --track-fill: #c55a08;
   --accent-text: #8f3f06;
+  --on-accent: #000;
+}
+
+/* ── High contrast theme ───────────────────── */
+[data-theme="contrast"][data-mode="dark"] {
+  --bg: #000000;
+  --bg2: #000000;
+  --surface: #000000;
+  --card: #000000;
+  --muted: #ffffff;
+  --text: #ffffff;
+  --text-dim: #ececec;
+  --text-muted: #d6d6d6;
+  --accent: #ffd60a;
+  --accent-text: #ffd60a;
+  --on-accent: #000000;
+  --secondary: #5ce1ff;
+  --border: #ffffff;
+  --border-strong: #ffffff;
+  --header-bg: #000000;
+  --body-bg: #000000;
+  --track-fill: #ffd60a;
+}
+
+[data-theme="contrast"][data-mode="light"] {
+  --bg: #ffffff;
+  --bg2: #ffffff;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --muted: #000000;
+  --text: #000000;
+  --text-dim: #1a1a1a;
+  --text-muted: #1a1a1a;
+  --accent: #003a8c;
+  --accent-text: #003a8c;
+  --on-accent: #ffffff;
+  --secondary: #0000a0;
+  --border: #000000;
+  --border-strong: #000000;
+  --header-bg: #ffffff;
+  --body-bg: #ffffff;
+  --track-fill: #003a8c;
+}
+
+[data-theme="contrast"] body::before { display: none; }
+
+/* Labels sit apart from the controls in high contrast */
+[data-theme="contrast"] .gauge-field-header { gap: 1rem; }
+[data-theme="contrast"] .gauge-label { padding: 0.4rem 0; }
+[data-theme="contrast"] .gauge-field + .gauge-field { margin-top: 1.5rem; }
+
+/* Selected unit and sex buttons also get an underline in high contrast, so
+   the selection is not shown by colour alone. Beyond the mockups, by decision. */
+[data-theme="contrast"] .unit-btn.active,
+[data-theme="contrast"] .unit-btn[aria-pressed="true"],
+[data-theme="contrast"] .sex-pill input:checked + span {
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* Number inputs keep a visible focus ring in high contrast (the base rule removes it) */
+[data-theme="contrast"] .gauge-number-input:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px;
 }
 
 /* ── Reset ─────────────────────────────────── */
@@ -143,23 +208,26 @@ body::before {
 }
 
 .theme-btn {
-  background: none; border: none; cursor: pointer;
+  background: none; border: 1px solid var(--text); cursor: pointer;
   font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700;
   padding: 0.2rem 0.55rem; border-radius: 4px;
   min-width: 24px; min-height: 24px;
-  color: var(--text-muted); letter-spacing: 0.08em;
+  color: var(--text); letter-spacing: 0.08em;
   transition: all 0.15s;
 }
 
 .theme-btn.active,
 .theme-btn[aria-pressed="true"] {
-  background: var(--accent); color: #000;
+  background: var(--accent); color: var(--on-accent);
+  font-weight: 800; text-decoration: underline; text-underline-offset: 3px;
+  border-width: 2px;
 }
 
-.theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .mode-btn {
-  background: none; border: 1px solid var(--border-strong);
+  background: none; border: 1px solid var(--text);
+  min-height: 24px; min-width: 24px;
   border-radius: 6px; cursor: pointer;
   padding: 0.2rem 0.5rem; font-size: 0.9rem;
   transition: border-color 0.15s;
@@ -299,7 +367,7 @@ body::before {
 
 .calculate-btn {
   width: 100%; padding: 1rem;
-  background: var(--accent); color: #000;
+  background: var(--accent); color: var(--on-accent);
   border: none; border-radius: 10px;
   font-family: 'Syne', sans-serif;
   font-size: 1rem; font-weight: 800;
@@ -379,7 +447,7 @@ fieldset { border: none; padding: 0; margin: 0; }
 
 /* ── Scrollbar + Selection ─────────────────── */
 
-::selection { background: var(--accent); color: #000; }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from main import app
 
@@ -47,3 +49,16 @@ def test_privacy_names_cloudflare_cookies(client):
     assert "cloudflare-cookies/" in body
     assert "cf_clearance" in body
     assert "sets no cookies" in body
+
+
+def test_privacy_loads_saved_theme(client):
+    """The privacy page loads theme.js so it follows the saved theme."""
+    body = client.get("/privacy").get_data(as_text=True)
+    assert "js/theme.js" in body
+
+
+def test_theme_js_reads_saved_keys():
+    """theme.js reads the saved theme and mode from local storage."""
+    js = (Path(__file__).resolve().parents[1] / "app/static/js/theme.js").read_text()
+    assert 'getItem("theme")' in js
+    assert 'getItem("mode")' in js
