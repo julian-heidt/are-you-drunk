@@ -153,3 +153,13 @@ def test_text_selection_uses_on_accent(theme, mode):
     css = CSS.read_text()
     rule = re.search(r"::selection\s*\{([^}]*)\}", css).group(1)
     assert "color: var(--on-accent)" in rule, f"{theme} {mode}: {rule.strip()}"
+
+
+def test_high_contrast_selected_controls_underlined():
+    """Selected unit and sex buttons get an underline in high contrast only."""
+    css = CSS.read_text()
+    block = re.search(
+        r"\[data-theme=\"contrast\"\] \.unit-btn\.active,[^{]*\{([^}]*)\}", css
+    )
+    assert block and "text-decoration: underline" in block.group(1)
+    assert '[data-theme="contrast"] .sex-pill input:checked + span' in css

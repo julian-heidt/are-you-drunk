@@ -134,6 +134,14 @@
 [data-theme="contrast"] .gauge-label { padding: 0.4rem 0; }
 [data-theme="contrast"] .gauge-field + .gauge-field { margin-top: 1.5rem; }
 
+/* Selected unit and sex buttons also get an underline in high contrast, so
+   the selection is not shown by colour alone. Beyond the mockups, by decision. */
+[data-theme="contrast"] .unit-btn.active,
+[data-theme="contrast"] .unit-btn[aria-pressed="true"],
+[data-theme="contrast"] .sex-pill input:checked + span {
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
 /* ── Reset ─────────────────────────────────── */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
