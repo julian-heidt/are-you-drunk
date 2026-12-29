@@ -44,7 +44,7 @@ jobs:
     if: ${{ github.event_name != 'pull_request_review' }}
     permissions:
       contents: read
-    uses: julian-heidt/ci-standards/.github/workflows/prove-tests.yml@main
+    uses: julian-heidt/ci-standards/.github/workflows/prove-tests.yml@95ec113f87ee2ca3f19229f5c210ae45d56b5095 # v2.0.0
     with:
       test-command: python -m pytest
       install-command: pip install -r app/requirements.txt -r requirements-dev.txt
