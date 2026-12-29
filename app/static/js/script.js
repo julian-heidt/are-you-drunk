@@ -51,6 +51,14 @@
 
   // Sync unit display and button states from persisted value
   weightUnitDisplay.textContent = currentUnit;
+  // The template default is in lbs, so convert it when kg is the saved unit.
+  // Firefox restores a reloaded field's value before this runs, so only convert
+  // while the field still holds the default. A restored value is already kg.
+  if (currentUnit === "kg" && weightInput.value === weightInput.defaultValue) {
+    weightInput.value = Math.round(
+      parseFloat(weightInput.defaultValue) / 2.20462,
+    );
+  }
   document.querySelectorAll(".unit-btn").forEach((b) => {
     const active = b.dataset.unit === currentUnit;
     b.classList.toggle("active", active);
