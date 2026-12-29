@@ -94,6 +94,28 @@ def add_static_hash(endpoint, values):
             values["v"] = static_file_hash(app.static_folder, values["filename"])
 
 
+@app.after_request
+def no_store_stale_static(response):
+    """Keep caches from storing a stale or missing static file.
+
+    During a rolling deploy an old task can answer ?v=<new hash> with old
+    bytes. A 404 for a static file is also never cached.
+    """
+    if request.endpoint != "static":
+        return response
+    filename = request.view_args.get("filename", "")
+    path = os.path.join(app.static_folder, filename)
+    if response.status_code == 404 or not os.path.isfile(path):
+        no_store = True
+    else:
+        no_store = "v" in request.args and request.args["v"] != static_file_hash(
+            app.static_folder, filename
+        )
+    if no_store:
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 # --- Security Headers ---
 # Cloudflare reads the nonce from this header and adds it to the script it
 # injects, so the nonce must be fresh per response.
