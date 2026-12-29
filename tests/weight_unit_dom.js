@@ -54,6 +54,9 @@ const themeButtons = withDataset("theme", ["blueprint", "high-contrast"]);
 const unitButtons = withDataset("unit", ["lbs", "kg"]);
 
 byId("weight").defaultValue = "185";
+// The template ships these limits, in lbs.
+byId("weight").setAttribute("min", "50");
+byId("weight").setAttribute("max", "500");
 byId("weight").value = restoredWeight === undefined ? "185" : restoredWeight;
 byId("age").value = "30";
 byId("current-drinks").value = "0";
@@ -91,5 +94,7 @@ process.stdout.write(
     value: String(byId("weight").value),
     display: byId("weight-unit-display").textContent,
     unit: store.unit || null,
+    min: byId("weight").getAttribute("min"),
+    max: byId("weight").getAttribute("max"),
   }),
 );

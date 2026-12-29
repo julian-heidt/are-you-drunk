@@ -49,8 +49,20 @@
   const weightInput = document.getElementById("weight");
   const weightUnitDisplay = document.getElementById("weight-unit-display");
 
+  // The lbs limits are 50 and 500. In kg they are rounded to whole kg, which
+  // keeps the step-1 field usable.
+  const weightLimits = {
+    lbs: { min: 50, max: 500 },
+    kg: { min: Math.round(50 / 2.20462), max: Math.round(500 / 2.20462) },
+  };
+  const applyWeightLimits = (unit) => {
+    weightInput.setAttribute("min", weightLimits[unit].min);
+    weightInput.setAttribute("max", weightLimits[unit].max);
+  };
+
   // Sync unit display and button states from persisted value
   weightUnitDisplay.textContent = currentUnit;
+  applyWeightLimits(currentUnit);
   // The template default is in lbs, so convert it when kg is the saved unit.
   // Firefox restores a reloaded field's value before this runs, so only convert
   // while the field still holds the default. A restored value is already kg.
@@ -78,6 +90,7 @@
       currentUnit = newUnit;
       localStorage.setItem("unit", newUnit);
       weightUnitDisplay.textContent = newUnit;
+      applyWeightLimits(newUnit);
 
       document.querySelectorAll(".unit-btn").forEach((b) => {
         const active = b.dataset.unit === newUnit;
