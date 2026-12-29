@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blueprint" data-mode="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy | Are You Drunk?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="main-content" id="main">
+    <article class="privacy-card">
+      <h1>Privacy</h1>
+      <p><a href="/">Back to the calculator</a></p>
+
+      <h2>What the calculator sends</h2>
+      <p>When you press Calculate, your browser sends your body weight, your gender and the number of drinks you entered to our server. Your age is not sent.</p>
+
+      <h2>What our server keeps</h2>
+      <p>Each calculation records your weight, gender, number of drinks and the result. Request traces are kept for 7 days. They include the page address with any query string, your browser's user agent, and the address the connection came from. Application logs sent to our log store are kept for 90 days. Counts of calculations by gender and result type, and the spread of weights and recommended drinks, are kept as usage statistics.</p>
+
+      <h2>IP addresses</h2>
+      <p>Our web server keeps its own access log and error log. For each request the access log records the IP address the request came from, as the web server sees it, with the page requested, your browser's user agent and the referring page. The error log also records the address with the request. Both files are rotated on the server, and older files can be kept for several months. Access log entries copied to our log store are kept for 90 days.</p>
+      <p>For visits through Cloudflare, which delivers this site, the address the web server records is a Cloudflare address, not yours. Cloudflare itself sees your IP address. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</p>
+
+      <h2>Cookies and storage</h2>
+      <p>This site's own code sets no cookies. Cloudflare may set cookies in your browser, such as <code>cf_clearance</code> and <code>__cf_bm</code>, to tell real visitors from automated traffic. See <a href="https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/">Cloudflare's list of cookies</a>.</p>
+      <p>The calculator saves your colour theme, light or dark mode and weight unit in your browser's local storage. These settings stay on your device and are not sent to us.</p>
+
+      <h2>Fonts</h2>
+      <p>The page loads its font from Google Fonts, so your browser sends your IP address to Google when it loads the font.</p>
+
+      <h2>About the result</h2>
+      <p>The result is an estimate from the Widmark formula. It is not a measurement of your blood alcohol, and it is not a basis for deciding whether to drive.</p>
+
+      <h2>Contact</h2>
+      <p><a href="mailto:drunkapp.privacy@protonmail.com">drunkapp.privacy@protonmail.com</a></p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <a href="/privacy">Privacy</a>
+  </footer>
+</body>
+</html>

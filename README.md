@@ -46,8 +46,6 @@ docker-compose up --build -d
 - **Web Application**: http://localhost
 - **Prometheus Metrics**: http://localhost:9090
 - **Grafana Dashboards**: http://localhost:3000
-  - Username: `admin`
-  - Password: `admin`
 
 ## 📊 Features
 
@@ -320,7 +318,6 @@ my_metric.labels(label1="value1", label2="value2").inc()
 
 ### Grafana Configuration
 - **Auto-provisioning**: Datasources and dashboards
-- **Default user**: admin/admin
 - **Data source**: Prometheus (automatic)
 
 ## 🚨 Troubleshooting
