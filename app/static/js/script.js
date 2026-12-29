@@ -51,6 +51,10 @@
 
   // Sync unit display and button states from persisted value
   weightUnitDisplay.textContent = currentUnit;
+  // The template default is in lbs, so convert it when kg is the saved unit.
+  if (currentUnit === "kg") {
+    weightInput.value = Math.round(parseFloat(weightInput.value) / 2.20462);
+  }
   document.querySelectorAll(".unit-btn").forEach((b) => {
     const active = b.dataset.unit === currentUnit;
     b.classList.toggle("active", active);
