@@ -50,14 +50,23 @@ def test_no_radio_role_on_page(page_tags):
 def test_choice_buttons_have_aria_pressed(page_tags, css_class):
     """Each theme and unit button states pressed or not."""
     buttons = buttons_with_class(page_tags, css_class)
-    assert len(buttons) == 2
+    assert len(buttons) == (3 if css_class == "theme-btn" else 2)
     assert all(b.get("aria-pressed") in ("true", "false") for b in buttons)
 
 
 def test_exactly_one_theme_button_pressed(page_tags):
     """The default theme is the only pressed theme button."""
     states = [b["aria-pressed"] for b in buttons_with_class(page_tags, "theme-btn")]
-    assert states == ["true", "false"]
+    assert states == ["true", "false", "false"]
+
+
+def test_high_contrast_theme_button_present(page_tags):
+    """The third theme button is H, labelled High contrast theme."""
+    buttons = buttons_with_class(page_tags, "theme-btn")
+    contrast = [b for b in buttons if b.get("data-theme") == "contrast"]
+    assert len(contrast) == 1
+    assert contrast[0]["aria-label"] == "High contrast theme"
+    assert contrast[0]["aria-pressed"] == "false"
 
 
 def test_mode_toggle_is_pressed_button(page_tags):

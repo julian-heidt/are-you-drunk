@@ -16,6 +16,8 @@ MODES = [
     ("blueprint", "light"),
     ("forest", "dark"),
     ("forest", "light"),
+    ("contrast", "dark"),
+    ("contrast", "light"),
 ]
 TEXT_TOKENS = ["--text", "--text-dim", "--text-muted", "--accent-text"]
 NEED = 4.5
@@ -40,7 +42,10 @@ def resolve(name, decls):
 def rgba(value):
     """Parse a #rrggbb or rgb()/rgba() value into (r, g, b, alpha)."""
     if value.startswith("#"):
-        return tuple(int(value[i : i + 2], 16) for i in (1, 3, 5)) + (1.0,)
+        digits = value[1:]
+        if len(digits) == 3:
+            digits = "".join(d * 2 for d in digits)
+        return tuple(int(digits[i : i + 2], 16) for i in (0, 2, 4)) + (1.0,)
     parts = [
         float(part)
         for part in re.fullmatch(r"rgba?\((.*)\)", value).group(1).split(",")
@@ -113,3 +118,30 @@ def test_text_reaches_4_5_in_mode(theme, mode):
     assert not failures, (
         f"{theme} {mode}: " + "; ".join(failures) + ". Raise the token in style.css."
     )
+
+
+@pytest.mark.parametrize("theme,mode", MODES, ids=[f"{t}-{m}" for t, m in MODES])
+def test_border_and_focus_reach_3_to_1(theme, mode):
+    """Selector border (--text) and focus ring (--accent) reach 3:1 on the page.
+
+    When this fails, make the token stronger in style.css for this theme and mode.
+    """
+    decls = declarations(theme, mode)
+    background = surfaces(decls)["--bg"]
+    failures = []
+    for token in ["--text", "--accent"]:
+        ratio = contrast(
+            over(rgba(resolve(token, decls)), background + (1.0,)), background
+        )
+        if ratio < 3:
+            failures.append(f"{token} is {ratio:.2f}:1")
+    assert not failures, f"{theme} {mode}: " + "; ".join(failures) + "."
+
+
+@pytest.mark.parametrize("theme,mode", MODES, ids=[f"{t}-{m}" for t, m in MODES])
+def test_selected_button_text_4_5(theme, mode):
+    """Text on the selected theme button (--on-accent on --accent) reaches 4.5:1."""
+    decls = declarations(theme, mode)
+    fill = rgba(resolve("--accent", decls))[:3]
+    ratio = contrast(rgba(resolve("--on-accent", decls))[:3], fill)
+    assert ratio >= NEED, f"{theme} {mode}: selected button is {ratio:.2f}:1."
