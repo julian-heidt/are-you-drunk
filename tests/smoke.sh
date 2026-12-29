@@ -21,7 +21,9 @@ cid=""
 cleanup() {
   "${compose[@]}" down --volumes --remove-orphans --timeout 5 >/dev/null 2>&1 ||
     echo "warning: cleanup failed, check: docker compose -p $project ps -a" >&2
-  docker image rm "$SMOKE_IMAGE" >/dev/null 2>&1
+  if docker image inspect "$SMOKE_IMAGE" >/dev/null 2>&1; then
+    docker image rm "$SMOKE_IMAGE" >/dev/null 2>&1 || echo "warning: image $SMOKE_IMAGE is left" >&2
+  fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
