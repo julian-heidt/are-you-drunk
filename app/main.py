@@ -1,3 +1,4 @@
+import hashlib
 import logging
 import math
 import os
@@ -73,6 +74,24 @@ span_duration_metric = meter.create_histogram(
 )
 
 logger.info("Application initialized with observability")
+
+
+# --- Content-hashed static URLs ---
+# The hash changes when the file changes, so a deploy gives browsers and
+# Cloudflare a new URL instead of a stale cached copy.
+def static_file_hash(folder, filename):
+    """Return the first 12 hex digits of the sha256 of a static file."""
+    with open(os.path.join(folder, filename), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:12]
+
+
+@app.url_defaults
+def add_static_hash(endpoint, values):
+    """Add ?v=<hash of the file> to every url_for('static', ...) URL."""
+    if endpoint == "static" and "filename" in values:
+        path = os.path.join(app.static_folder, values["filename"])
+        if os.path.isfile(path):
+            values["v"] = static_file_hash(app.static_folder, values["filename"])
 
 
 # --- Security Headers ---
