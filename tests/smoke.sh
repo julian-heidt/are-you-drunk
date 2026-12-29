@@ -19,7 +19,8 @@ compose=(docker compose -p "$project" -f "$repo/docker-compose.yml" -f "$here/sm
 cid=""
 
 cleanup() {
-  "${compose[@]}" down --volumes --remove-orphans --timeout 5 >/dev/null 2>&1 ||
+  # No --volumes: it also deletes named volumes that existed before this run.
+  "${compose[@]}" down --remove-orphans --timeout 5 >/dev/null 2>&1 ||
     echo "warning: cleanup failed, check: docker compose -p $project ps -a" >&2
   if docker image inspect "$SMOKE_IMAGE" >/dev/null 2>&1; then
     docker image rm "$SMOKE_IMAGE" >/dev/null 2>&1 || echo "warning: image $SMOKE_IMAGE is left" >&2
@@ -75,6 +76,56 @@ request() {
   body=${body%$'\n'}
 }
 
+# duration_seconds <Go duration, e.g. 2m0s>: prints whole seconds, rounded up.
+duration_seconds() {
+  awk -v d="$1" 'BEGIN {
+    total = 0
+    while (d != "") {
+      if (match(d, /^[0-9]+(\.[0-9]+)?(ms|s|m|h)/) == 0) exit 1
+      tok = substr(d, 1, RLENGTH)
+      d = substr(d, RLENGTH + 1)
+      match(tok, /(ms|s|m|h)$/)
+      unit = substr(tok, RSTART)
+      num = substr(tok, 1, RSTART - 1) + 0
+      if (unit == "ms") total += num / 1000
+      else if (unit == "s") total += num
+      else if (unit == "m") total += num * 60
+      else total += num * 3600
+    }
+    print int(total + 0.999)
+  }'
+}
+
+# Swarm waits restart_policy.delay before it restarts a task. Plain Compose
+# ignores the setting, so the delay is counted against the 30 s here.
+rendered=$("${compose[@]}" config 2>&1) ||
+  fail config "docker compose config renders both files" "$(printf '%s\n' "$rendered" | tail -n 3)" restart_policy
+rendered=${rendered//$'\r'/}
+delay_text=$(printf '%s\n' "$rendered" | awk '
+  /^ *restart_policy:/ { inside = 1; base = match($0, /[^ ]/) - 1; next }
+  inside && NF && match($0, /[^ ]/) - 1 <= base { inside = 0 }
+  inside && $1 == "delay:" { print $2; exit }
+')
+delay_s=$(duration_seconds "${delay_text:-5s}") ||
+  fail restart "restart_policy.delay is a duration such as 5s" "delay is '$delay_text'" restart_policy
+if ((delay_s >= 30)); then
+  fail restart "restart_policy.delay leaves time for a restart within 30 s" \
+    "restart_policy.delay is '${delay_text:-5s}' in docker-compose.yml, which uses up all 30 s" restart_policy
+fi
+budget=$((30 - delay_s))
+
+# The app must have its own healthcheck. Without one, the Dockerfile's
+# HEALTHCHECK is used and this file's healthcheck settings are not tested.
+if ! printf '%s\n' "$rendered" | awk '
+  /^  app:$/ { svc = 1; next }
+  /^[^ ]/ || /^  [^ ]/ { svc = 0 }
+  svc && /^    healthcheck:$/ { found = 1 }
+  END { exit !found }
+'; then
+  fail healthcheck "docker-compose.yml gives the app service its own healthcheck" \
+    "the rendered app service has none, so the Dockerfile HEALTHCHECK would be used" healthcheck
+fi
+
 echo "Building the image from $repo/app"
 if ! out=$(docker build -t "$SMOKE_IMAGE" "$repo/app" 2>&1); then
   echo "$out" | tail -n 40
@@ -116,15 +167,15 @@ if ! out=$(docker exec "$cid" sh -c 'kill -TERM 1' 2>&1); then
 fi
 started=$SECONDS
 back=""
-while [ -z "$back" ] && ((SECONDS - started <= 30)); do
+while [ -z "$back" ] && ((SECONDS - started <= budget)); do
   sleep 1
   [ "$(docker inspect --format '{{.State.StartedAt}}' "$cid")" != "$before" ] || continue
   request "$(url /health)"
-  if [ "$status" = 200 ] && ((SECONDS - started <= 30)); then back=$((SECONDS - started)); fi
+  if [ "$status" = 200 ] && ((SECONDS - started <= budget)); then back=$((SECONDS - started)); fi
 done
 if [ -z "$back" ]; then
   state=$(docker inspect --format 'running={{.State.Running}} exit={{.State.ExitCode}} restarts={{.RestartCount}} policy={{.HostConfig.RestartPolicy.Name}}' "$cid")
-  fail restart "after a clean exit the app restarts and answers /health within 30 s" "no answer: $state" restart_policy
+  fail restart "after a clean exit the app restarts and answers /health within $budget s (30 s less restart_policy.delay of ${delay_text:-5s})" "no answer: $state" restart_policy
 fi
 # A non-zero exit would also restart under "on-failure", and prove nothing.
 code=$(docker events --since "$before" --until 0s --filter "container=$cid" --filter event=die \
