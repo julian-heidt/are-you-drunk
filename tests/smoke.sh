@@ -11,7 +11,7 @@ set -uo pipefail
 abspath() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
 here=$(abspath "$(dirname "$0")")
 repo=$(abspath "${1:-$here/..}") || exit 2
-rerun="bash tests/smoke.sh${1:+ $1}"
+rerun="bash tests/smoke.sh${1:+ $(printf '%q' "$repo")}"
 
 project="ayd-smoke-$$-$RANDOM"
 export SMOKE_IMAGE="$project-image"
@@ -95,7 +95,7 @@ echo "PASS healthy after $((SECONDS - started)) s"
 
 request "$(url /health)"
 if [ "$status" != 200 ] || [[ $body != *'"status":"healthy"'* ]]; then
-  fail /health 'HTTP 200 with "status":"healthy"' "HTTP $status: $body" environment
+  fail /health 'HTTP 200 with "status":"healthy" (see app/main.py)' "HTTP $status: $body" environment
 fi
 echo "PASS GET /health"
 
@@ -103,7 +103,7 @@ payload='{"weight":70,"gender":"male","current_drinks":2}'
 want='{"drinks_to_reach_target":1.4,"time_to_sober":3.9}'
 request -H 'Content-Type: application/json' -d "$payload" "$(url /api/calculate)"
 if [ "$status" != 200 ] || [ "$body" != "$want" ]; then
-  fail /api/calculate "HTTP 200 with $want for $payload" "HTTP $status: $body" environment
+  fail /api/calculate "HTTP 200 with $want for $payload (see app/calculator.py)" "HTTP $status: $body" environment
 fi
 echo "PASS POST /api/calculate"
 
@@ -113,12 +113,21 @@ if ! out=$(docker exec "$cid" sh -c 'kill -TERM 1' 2>&1); then
   fail restart "SIGTERM reaches the app process" "$out" restart_policy
 fi
 started=$SECONDS
-until [ "$(docker inspect --format '{{.State.StartedAt}}' "$cid")" != "$before" ] &&
-  request "$(url /health)" && [ "$status" = 200 ]; do
-  if ((SECONDS - started >= 30)); then
-    state=$(docker inspect --format 'running={{.State.Running}} exit={{.State.ExitCode}} restarts={{.RestartCount}} policy={{.HostConfig.RestartPolicy.Name}}' "$cid")
-    fail restart "after a clean exit the app restarts and answers /health within 30 s" "no answer: $state" restart_policy
-  fi
+back=""
+while [ -z "$back" ] && ((SECONDS - started <= 30)); do
   sleep 1
+  [ "$(docker inspect --format '{{.State.StartedAt}}' "$cid")" != "$before" ] || continue
+  request "$(url /health)"
+  if [ "$status" = 200 ] && ((SECONDS - started <= 30)); then back=$((SECONDS - started)); fi
 done
-echo "PASS back $((SECONDS - started)) s after a clean exit"
+if [ -z "$back" ]; then
+  state=$(docker inspect --format 'running={{.State.Running}} exit={{.State.ExitCode}} restarts={{.RestartCount}} policy={{.HostConfig.RestartPolicy.Name}}' "$cid")
+  fail restart "after a clean exit the app restarts and answers /health within 30 s" "no answer: $state" restart_policy
+fi
+# A non-zero exit would also restart under "on-failure", and prove nothing.
+code=$(docker events --since "$before" --until 0s --filter "container=$cid" --filter event=die \
+  --format '{{.Actor.Attributes.exitCode}}' | head -n 1)
+if [ "$code" != 0 ]; then
+  fail restart "the app exits with code 0 on SIGTERM" "exit code '$code'" restart_policy
+fi
+echo "PASS back $back s after a clean exit"
