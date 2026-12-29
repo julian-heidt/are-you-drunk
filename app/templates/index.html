@@ -12,13 +12,13 @@
 <body>
   <header class="site-header" role="banner">
     <div class="header-inner">
-      <span class="site-title">Are You Drunk?</span>
+      <h1 class="site-title">Are You Drunk?</h1>
       <div class="header-controls" role="group" aria-label="Theme controls">
-        <div class="theme-toggle" role="radiogroup" aria-label="Color theme">
-          <button class="theme-btn active" data-theme="blueprint" role="radio" aria-checked="true" aria-label="Blueprint theme">B</button>
-          <button class="theme-btn" data-theme="forest" role="radio" aria-checked="false" aria-label="Forest theme">F</button>
+        <div class="theme-toggle" role="group" aria-label="Color theme">
+          <button class="theme-btn active" data-theme="blueprint" aria-pressed="true" aria-label="Blueprint theme">B</button>
+          <button class="theme-btn" data-theme="forest" aria-pressed="false" aria-label="Forest theme">F</button>
         </div>
-        <button class="mode-btn" id="mode-toggle">&#x2600;&#xFE0F;</button>
+        <button class="mode-btn" id="mode-toggle" aria-pressed="true" aria-label="Dark mode">&#x2600;&#xFE0F;</button>
       </div>
     </div>
   </header>
@@ -31,9 +31,9 @@
         <div class="gauge-field">
           <div class="gauge-field-header">
             <label class="gauge-label" for="weight">Body Weight</label>
-            <div class="weight-unit-toggle" role="radiogroup" aria-label="Weight unit">
-              <button type="button" class="unit-btn active" data-unit="lbs" aria-checked="true">lbs</button>
-              <button type="button" class="unit-btn" data-unit="kg" aria-checked="false">kg</button>
+            <div class="weight-unit-toggle" role="group" aria-label="Weight unit">
+              <button type="button" class="unit-btn active" data-unit="lbs" aria-pressed="true">lbs</button>
+              <button type="button" class="unit-btn" data-unit="kg" aria-pressed="false">kg</button>
             </div>
           </div>
           <div class="gauge-number-wrap">
