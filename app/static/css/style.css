@@ -132,6 +132,7 @@
 /* Labels sit apart from the controls in high contrast */
 [data-theme="contrast"] .gauge-field-header { gap: 1rem; }
 [data-theme="contrast"] .gauge-label { padding: 0.4rem 0; }
+[data-theme="contrast"] .gauge-field + .gauge-field { margin-top: 1.5rem; }
 
 /* ── Reset ─────────────────────────────────── */
 
@@ -433,7 +434,7 @@ fieldset { border: none; padding: 0; margin: 0; }
 
 /* ── Scrollbar + Selection ─────────────────── */
 
-::selection { background: var(--accent); color: #000; }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }

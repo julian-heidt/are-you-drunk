@@ -145,3 +145,11 @@ def test_selected_button_text_4_5(theme, mode):
     fill = rgba(resolve("--accent", decls))[:3]
     ratio = contrast(rgba(resolve("--on-accent", decls))[:3], fill)
     assert ratio >= NEED, f"{theme} {mode}: selected button is {ratio:.2f}:1."
+
+
+@pytest.mark.parametrize("theme,mode", MODES, ids=[f"{t}-{m}" for t, m in MODES])
+def test_text_selection_uses_on_accent(theme, mode):
+    """::selection takes --on-accent text, so selected text keeps 4.5:1."""
+    css = CSS.read_text()
+    rule = re.search(r"::selection\s*\{([^}]*)\}", css).group(1)
+    assert "color: var(--on-accent)" in rule, f"{theme} {mode}: {rule.strip()}"
