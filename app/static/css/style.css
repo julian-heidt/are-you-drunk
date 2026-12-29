@@ -217,7 +217,7 @@ body::before {
 
 .gauge-number-input:focus-visible {
   outline: none;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Remove spinner arrows */

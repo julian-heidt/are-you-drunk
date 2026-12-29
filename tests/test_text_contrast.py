@@ -113,3 +113,56 @@ def test_text_reaches_4_5_in_mode(theme, mode):
     assert not failures, (
         f"{theme} {mode}: " + "; ".join(failures) + ". Raise the token in style.css."
     )
+
+
+def bare_accent_text_lines():
+    """Return the CSS lines that set a text colour to var(--accent)."""
+    return [
+        f"{number}: {line.strip()}"
+        for number, line in enumerate(CSS.read_text().splitlines(), start=1)
+        if re.search(r"(?<![-\w])color\s*:\s*var\(--accent\)\s*;", line)
+    ]
+
+
+def test_no_text_colour_is_bare_accent():
+    """No text colour is var(--accent); use var(--accent-text) for text.
+
+    --accent is a fill and outline colour. As text it reaches only about 3.8:1 on the
+    light surfaces, so a text rule must use --accent-text. Border-color and
+    background are not text and are not matched.
+    """
+    lines = bare_accent_text_lines()
+    assert not lines, (
+        "text set to var(--accent) in style.css: "
+        + "; ".join(lines)
+        + ". Change it to var(--accent-text), which is tuned for text."
+    )
+
+
+def focused_number_colour(theme, mode):
+    """Return the resolved colour of the focused number input in one theme and mode."""
+    decls = declarations(theme, mode)
+    for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", CSS.read_text()):
+        if selector.strip() == ".gauge-number-input:focus-visible":
+            match = re.search(r"(?<![-\w])color\s*:\s*([^;]+);", body)
+            assert match, "focused number input sets no text colour"
+            value = match.group(1).strip()
+            token = re.fullmatch(r"var\((--[\w-]+)\)", value)
+            return resolve(token.group(1), decls) if token else value
+    raise AssertionError("no .gauge-number-input:focus-visible rule in style.css")
+
+
+@pytest.mark.parametrize("theme,mode", MODES, ids=[f"{t}-{m}" for t, m in MODES])
+def test_focused_number_reaches_4_5(theme, mode):
+    """The focused weight, age and drinks value reaches 4.5:1 on the page and card."""
+    backgrounds = surfaces(declarations(theme, mode))
+    colour = rgba(focused_number_colour(theme, mode))
+    failures = []
+    for name in ["--bg", "--card"]:
+        background = backgrounds[name]
+        ratio = contrast(over(colour, background + (1.0,)), background)
+        if ratio < NEED:
+            failures.append(f"focused number on {name} is {ratio:.2f}:1")
+    assert not failures, (
+        f"{theme} {mode}: " + "; ".join(failures) + ". Set it to var(--accent-text)."
+    )
