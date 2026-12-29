@@ -282,6 +282,14 @@ python main.py
 # Access application at http://localhost:5000
 ```
 
+### Smoke Test
+```bash
+# Needs Docker with Compose 2.24.4 or later. Builds the image, starts it from
+# docker-compose.yml, calls it, then stops the app and waits for the restart.
+# CI runs the same command.
+bash tests/smoke.sh
+```
+
 ### Adding New Metrics
 ```python
 from prometheus_client import Counter, Histogram

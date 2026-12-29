@@ -1,0 +1,14 @@
+# Override for tests/smoke.sh. It changes only what a laptop or CI runner cannot
+# provide: the image, a loopback port and the external networks. The healthcheck,
+# deploy and restart settings come from docker-compose.yml.
+services:
+  app:
+    image: ${SMOKE_IMAGE:-are-you-drunk-smoke}
+    ports: !override
+      - "127.0.0.1::5000"
+
+networks:
+  proxy-net: !override
+    driver: bridge
+  monitoring: !override
+    driver: bridge
