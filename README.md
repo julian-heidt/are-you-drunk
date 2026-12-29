@@ -381,6 +381,10 @@ services:
 
 This project is for educational purposes. Please drink responsibly and never drink and drive.
 
+The code is licensed under the MIT License, see [LICENSE](LICENSE).
+
+Third-party components keep their own licences. The Python dependencies are BSD, MIT, Apache-2.0 or PSF licensed, and `certifi` is MPL-2.0. Their licence and notice files are in each package. The Syne font is loaded from Google Fonts under the SIL Open Font License 1.1 and is not bundled in this repository.
+
 ## 🤝 Contributing
 
 1. Fork the repository
