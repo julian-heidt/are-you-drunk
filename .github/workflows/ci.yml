@@ -39,8 +39,23 @@ jobs:
       - run: pip install -r app/requirements.txt -r requirements-dev.txt
       - run: python -m pytest
 
+  # Starts the image from docker-compose.yml. It runs on every pull request,
+  # because a change to that file alone can break the service.
+  smoke:
+    if: ${{ github.event_name != 'pull_request_review' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # It runs code from the pull request, so it gets no write token.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash tests/smoke.sh
+
   ai-review:
-    needs: [baseline, tests]
+    needs: [baseline, tests, smoke]
     if: ${{ !cancelled() && github.event_name == 'pull_request' }}
     uses: julian-heidt/ci-standards/.github/workflows/ai-review.yml@main
     secrets: inherit
